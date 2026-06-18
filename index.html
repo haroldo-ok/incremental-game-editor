@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IGM Visual Editor</title>
+<style>
+  html, body, #root { height: 100%; margin: 0; }
+  body { background: #0d0f14; }
+  #loading {
+    color: #39ff14; font-family: monospace; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; letter-spacing: .15em;
+  }
+</style>
+<!-- React + ReactDOM (development builds; swap for production builds when deploying) -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<!-- Babel Standalone transpiles the JSX in the browser (fine for local dev; precompile for production) -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"><div id="loading">LOADING IGM EDITOR…</div></div>
+
+<script>
+// Load the editor source, strip its ES module import line (React is global here),
+// transpile with Babel, then mount the default-exported component.
+// Cache-bust with a timestamp so the browser never serves a stale igm-editor.jsx.
+fetch("./igm-editor.jsx?v=" + Date.now(), { cache: "no-store" })
+  .then(function (r) {
+    if (!r.ok) throw new Error("Could not fetch igm-editor.jsx (" + r.status + ")");
+    return r.text();
+  })
+  .then(function (source) {
+    // The .jsx file is written as an ES module (import React hooks, export default App).
+    // For in-browser Babel + eval we must remove the module syntax:
+    //   1. Replace the `import { ... } from "react"` line with globals from the React UMD build.
+    //   2. Turn `export default function App` into a plain `function App` declaration.
+    var code = source
+      // remove ANY import line (react or otherwise) — robust to spacing/quotes/multiline
+      .replace(/import[\s\S]*?from\s*["'][^"']+["'];?/g, "")
+      // `export default function App(` -> `function App(`
+      .replace(/export\s+default\s+function\s+/g, "function ")
+      // `export default App;` or `export default <expr>;` -> assign to a known global
+      .replace(/export\s+default\s+/g, "window.__IGM_APP__ = ");
+
+    var shimmed =
+      "const { useState, useRef, useCallback, useEffect, useMemo } = React;\n" +
+      code +
+      "\nif (typeof App !== 'undefined') { window.__IGM_APP__ = App; }\n";
+
+    // Use the CLASSIC runtime so JSX compiles to React.createElement(...) calls.
+    // The default "automatic" runtime injects `import { jsx } from "react/jsx-runtime"`,
+    // which eval() cannot execute (module syntax).
+    var compiled = Babel.transform(shimmed, {
+      presets: [["react", { runtime: "classic" }]]
+    }).code;
+    // eslint-disable-next-line no-eval
+    (0, eval)(compiled);
+
+    var App = window.__IGM_APP__;
+    if (!App) throw new Error("Editor component (App) was not found after compiling.");
+    var root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(React.createElement(App));
+  })
+  .catch(function (err) {
+    document.getElementById("root").innerHTML =
+      '<div id="loading" style="color:#ff6666">' +
+      "Failed to load: " + err.message +
+      "<br/>Serve this folder over http (e.g. <code>python3 -m http.server</code>) rather than opening the file directly." +
+      "</div>";
+    console.error(err);
+  });
+</script>
+</body>
+</html>
