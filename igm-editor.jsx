@@ -336,7 +336,6 @@ function buildGameHTML(project) {
   const fg = project.settings.textColor || "#e0e0e0";
   const title = (project.meta.name || "Idle Game").replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const author = (project.meta.author || "").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const saveKey = "igmsave_" + project.id;
 
   // We build this as a joined array to avoid template literal nesting issues
   const parts = [];
@@ -387,16 +386,20 @@ function buildGameHTML(project) {
   parts.push("</style></head><body>");
   parts.push("<header><h1>" + title + "</h1><span class=\"by\">by " + author + "</span>");
   parts.push("<div class=\"sbar\">");
-  parts.push("<button onclick=\"saveGame()\">Save</button>");
-  parts.push("<button onclick=\"resetGame()\">Reset</button>");
+  parts.push("<button id=\"igm-restart\">Restart</button>");
   parts.push("</div></header>");
   parts.push("<div id=\"layout\"></div><div id=\"notif\"></div>");
+  parts.push("<div id=\"igm-error\" style=\"display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#330000;color:#ffaaaa;font-family:monospace;font-size:12px;padding:10px 14px;white-space:pre-wrap;border-bottom:2px solid #ff4444;max-height:50vh;overflow:auto\"></div>");
   parts.push("<script>");
   parts.push("(function(){");
+  parts.push("function __igmShowErr(label,e){var box=document.getElementById('igm-error');if(!box)return;box.style.display='block';box.textContent+=('\\n'+label+': '+(e&&e.message?e.message:e)+(e&&e.stack?('\\n'+e.stack):''));}");
+  parts.push("window.addEventListener('error',function(ev){__igmShowErr('Uncaught',ev.error||ev.message);});");
+  parts.push("window.addEventListener('unhandledrejection',function(ev){__igmShowErr('Promise',ev.reason);});");
+  parts.push("try{");
   parts.push("var ICONS=" + iconsData + ";");
-  parts.push("var SK='" + saveKey + "';");
   parts.push("var SRC=" + JSON.stringify(igmSrc) + ";");
   parts.push(GAME_ENGINE_JS);
+  parts.push("}catch(__e){__igmShowErr('Startup error',__e);}");
   parts.push("})();");
   parts.push("<\/script></body></html>");
   return parts.join("");
@@ -458,20 +461,15 @@ const GAME_ENGINE_JS = [
   "var S={res:{},bldg:{},upg:{},ach:{},t:Date.now()};",
   "G.resources.forEach(function(r){S.res[r.id.toLowerCase()]={v:r.start||0,vis:r.visible};});",
   "G.buildings.forEach(function(b){S.bldg[b.id.toLowerCase()]=b.start||0;});",
-  "var STORE=(function(){var ok=false;try{var t='__igm_test__';window.localStorage.setItem(t,'1');window.localStorage.removeItem(t);ok=true;}catch(e){ok=false;}var mem={};return{get:function(k){try{return ok?window.localStorage.getItem(k):(mem[k]||null);}catch(e){return mem[k]||null;}},set:function(k,v){try{if(ok)window.localStorage.setItem(k,v);else mem[k]=v;}catch(e){mem[k]=v;}},del:function(k){try{if(ok)window.localStorage.removeItem(k);else delete mem[k];}catch(e){delete mem[k];}}};})();",
-  "function load(){try{var sv=JSON.parse(STORE.get(SK)||'{}');Object.keys(sv.res||{}).forEach(function(k){if(S.res[k])S.res[k].v=sv.res[k];});Object.keys(sv.bldg||{}).forEach(function(k){S.bldg[k]=sv.bldg[k];});(sv.upg||[]).forEach(function(k){S.upg[k]=true;});(sv.ach||[]).forEach(function(k){S.ach[k]=true;});}catch(e){}}",
-  "function saveGame(){try{STORE.set(SK,JSON.stringify({res:Object.fromEntries(Object.entries(S.res).map(function(e){return[e[0],e[1].v];})),bldg:S.bldg,upg:Object.keys(S.upg),ach:Object.keys(S.ach)}));notif('Game saved!','#39ff14');}catch(e){notif('Could not save','#ff5555');}}",
   "var INIT_VIS={};allEls().forEach(function(e){INIT_VIS[e.id]=e.visible;});",
   "function resetGame(){",
-  "  STORE.del(SK);",
   "  S={res:{},bldg:{},upg:{},ach:{},t:Date.now()};",
   "  G.resources.forEach(function(r){S.res[r.id.toLowerCase()]={v:r.start||0,vis:r.visible};});",
   "  G.buildings.forEach(function(b){S.bldg[b.id.toLowerCase()]=b.start||0;});",
   "  allEls().forEach(function(e){e.visible=INIT_VIS[e.id];});",
   "  render();",
-  "  notif('Progress reset!','#f5a623');",
+  "  notif('Game restarted!','#f5a623');",
   "}",
-  "load();",
   "function getR(id){return(S.res[id.toLowerCase()]||{}).v||0;}",
   "function setR(id,v){var k=id.toLowerCase();if(S.res[k])S.res[k].v=Math.max(0,v);}",
   "function getB(id){return S.bldg[id.toLowerCase()]||0;}",
@@ -535,9 +533,11 @@ const GAME_ENGINE_JS = [
   "    var ico=mkIco(cl.icon,20);if(ico)btn.appendChild(ico);",
   "    btn.appendChild(document.createTextNode(cl.name));",
   "    btn.onclick=function(){",
+  "      try{",
   "      cl.gives.forEach(function(g){setR(g.r,getR(g.r)+g.a*incM(g.r));});",
   "      cl.takes.forEach(function(t){setR(t.r,getR(t.r)-t.a);});",
   "      doUnl(cl.unlocks||[]);if(cl.says)notif(cl.says);render();",
+  "      }catch(__ce){__igmShowErr('Click error',__ce);}",
   "    };",
   "    ac.appendChild(btn);",
   "    if(cl.desc){var dd=document.createElement('div');dd.className='cd';dd.style.marginBottom='8px';dd.textContent=cl.desc;ac.appendChild(dd);}",
@@ -593,9 +593,7 @@ const GAME_ENGINE_JS = [
   "}",
   "render();",
   "setInterval(tick,50);",
-  "setInterval(saveGame,30000);",
-  "window.saveGame=saveGame;",
-  "window.resetGame=resetGame;",
+  "var __rb=document.getElementById('igm-restart');if(__rb)__rb.addEventListener('click',resetGame);",
 ].join("\n");
 
 // ─── SHARED STYLES ────────────────────────────────────────────────────────────

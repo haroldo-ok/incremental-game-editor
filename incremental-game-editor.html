@@ -8,17 +8,14 @@
   html, body, #root { height: 100%; margin: 0; }
   body { background: #0d0f14; }
   #loading {
-    color: #39ff14; font-family: monospace; font-size: 14px;
-    display: flex; align-items: center; justify-content: center;
-    height: 100%; letter-spacing: .15em;
+    color: #39ff14; font-family: monospace; font-size: 13px; line-height: 1.6;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    height: 100%; padding: 20px; letter-spacing: .04em;
   }
 </style>
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-<div id="root"><div id="loading">LOADING EDITOR…</div></div>
+<div id="root"><div id="loading">LOADING EDITOR\u2026</div></div>
 
 <!-- The full editor source is stored here as inert text (not executed by the browser). -->
 <script type="text/plain" id="editor-source">
@@ -360,7 +357,6 @@ function buildGameHTML(project) {
   const fg = project.settings.textColor || "#e0e0e0";
   const title = (project.meta.name || "Idle Game").replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const author = (project.meta.author || "").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const saveKey = "igmsave_" + project.id;
 
   // We build this as a joined array to avoid template literal nesting issues
   const parts = [];
@@ -411,16 +407,20 @@ function buildGameHTML(project) {
   parts.push("</style></head><body>");
   parts.push("<header><h1>" + title + "</h1><span class=\"by\">by " + author + "</span>");
   parts.push("<div class=\"sbar\">");
-  parts.push("<button onclick=\"saveGame()\">Save</button>");
-  parts.push("<button onclick=\"resetGame()\">Reset</button>");
+  parts.push("<button id=\"igm-restart\">Restart</button>");
   parts.push("</div></header>");
   parts.push("<div id=\"layout\"></div><div id=\"notif\"></div>");
+  parts.push("<div id=\"igm-error\" style=\"display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#330000;color:#ffaaaa;font-family:monospace;font-size:12px;padding:10px 14px;white-space:pre-wrap;border-bottom:2px solid #ff4444;max-height:50vh;overflow:auto\"></div>");
   parts.push("<script>");
   parts.push("(function(){");
+  parts.push("function __igmShowErr(label,e){var box=document.getElementById('igm-error');if(!box)return;box.style.display='block';box.textContent+=('\\n'+label+': '+(e&&e.message?e.message:e)+(e&&e.stack?('\\n'+e.stack):''));}");
+  parts.push("window.addEventListener('error',function(ev){__igmShowErr('Uncaught',ev.error||ev.message);});");
+  parts.push("window.addEventListener('unhandledrejection',function(ev){__igmShowErr('Promise',ev.reason);});");
+  parts.push("try{");
   parts.push("var ICONS=" + iconsData + ";");
-  parts.push("var SK='" + saveKey + "';");
   parts.push("var SRC=" + JSON.stringify(igmSrc) + ";");
   parts.push(GAME_ENGINE_JS);
+  parts.push("}catch(__e){__igmShowErr('Startup error',__e);}");
   parts.push("})();");
   parts.push("<\/script></body></html>");
   return parts.join("");
@@ -482,20 +482,15 @@ const GAME_ENGINE_JS = [
   "var S={res:{},bldg:{},upg:{},ach:{},t:Date.now()};",
   "G.resources.forEach(function(r){S.res[r.id.toLowerCase()]={v:r.start||0,vis:r.visible};});",
   "G.buildings.forEach(function(b){S.bldg[b.id.toLowerCase()]=b.start||0;});",
-  "var STORE=(function(){var ok=false;try{var t='__igm_test__';window.localStorage.setItem(t,'1');window.localStorage.removeItem(t);ok=true;}catch(e){ok=false;}var mem={};return{get:function(k){try{return ok?window.localStorage.getItem(k):(mem[k]||null);}catch(e){return mem[k]||null;}},set:function(k,v){try{if(ok)window.localStorage.setItem(k,v);else mem[k]=v;}catch(e){mem[k]=v;}},del:function(k){try{if(ok)window.localStorage.removeItem(k);else delete mem[k];}catch(e){delete mem[k];}}};})();",
-  "function load(){try{var sv=JSON.parse(STORE.get(SK)||'{}');Object.keys(sv.res||{}).forEach(function(k){if(S.res[k])S.res[k].v=sv.res[k];});Object.keys(sv.bldg||{}).forEach(function(k){S.bldg[k]=sv.bldg[k];});(sv.upg||[]).forEach(function(k){S.upg[k]=true;});(sv.ach||[]).forEach(function(k){S.ach[k]=true;});}catch(e){}}",
-  "function saveGame(){try{STORE.set(SK,JSON.stringify({res:Object.fromEntries(Object.entries(S.res).map(function(e){return[e[0],e[1].v];})),bldg:S.bldg,upg:Object.keys(S.upg),ach:Object.keys(S.ach)}));notif('Game saved!','#39ff14');}catch(e){notif('Could not save','#ff5555');}}",
   "var INIT_VIS={};allEls().forEach(function(e){INIT_VIS[e.id]=e.visible;});",
   "function resetGame(){",
-  "  STORE.del(SK);",
   "  S={res:{},bldg:{},upg:{},ach:{},t:Date.now()};",
   "  G.resources.forEach(function(r){S.res[r.id.toLowerCase()]={v:r.start||0,vis:r.visible};});",
   "  G.buildings.forEach(function(b){S.bldg[b.id.toLowerCase()]=b.start||0;});",
   "  allEls().forEach(function(e){e.visible=INIT_VIS[e.id];});",
   "  render();",
-  "  notif('Progress reset!','#f5a623');",
+  "  notif('Game restarted!','#f5a623');",
   "}",
-  "load();",
   "function getR(id){return(S.res[id.toLowerCase()]||{}).v||0;}",
   "function setR(id,v){var k=id.toLowerCase();if(S.res[k])S.res[k].v=Math.max(0,v);}",
   "function getB(id){return S.bldg[id.toLowerCase()]||0;}",
@@ -559,9 +554,11 @@ const GAME_ENGINE_JS = [
   "    var ico=mkIco(cl.icon,20);if(ico)btn.appendChild(ico);",
   "    btn.appendChild(document.createTextNode(cl.name));",
   "    btn.onclick=function(){",
+  "      try{",
   "      cl.gives.forEach(function(g){setR(g.r,getR(g.r)+g.a*incM(g.r));});",
   "      cl.takes.forEach(function(t){setR(t.r,getR(t.r)-t.a);});",
   "      doUnl(cl.unlocks||[]);if(cl.says)notif(cl.says);render();",
+  "      }catch(__ce){__igmShowErr('Click error',__ce);}",
   "    };",
   "    ac.appendChild(btn);",
   "    if(cl.desc){var dd=document.createElement('div');dd.className='cd';dd.style.marginBottom='8px';dd.textContent=cl.desc;ac.appendChild(dd);}",
@@ -617,9 +614,7 @@ const GAME_ENGINE_JS = [
   "}",
   "render();",
   "setInterval(tick,50);",
-  "setInterval(saveGame,30000);",
-  "window.saveGame=saveGame;",
-  "window.resetGame=resetGame;",
+  "var __rb=document.getElementById('igm-restart');if(__rb)__rb.addEventListener('click',resetGame);",
 ].join("\n");
 
 // ─── SHARED STYLES ────────────────────────────────────────────────────────────
@@ -1777,13 +1772,66 @@ function App() {
 
 <script>
 (function () {
-  function boot() {
-    if (typeof Babel === "undefined" || typeof React === "undefined" || typeof ReactDOM === "undefined") {
-      document.getElementById("root").innerHTML =
-        '<div id="loading" style="color:#ff6666">Could not load React/Babel from CDN.<br/>Check your internet connection and reload.</div>';
-      return;
+  // React + Babel are loaded at runtime. We try several CDNs in order so that if one
+  // is blocked (corporate proxy, region, a restrictive preview sandbox), another can work.
+  var LIBS = [
+    { name: "React", check: function(){ return typeof React !== "undefined"; }, urls: [
+      "https://unpkg.com/react@18/umd/react.production.min.js",
+      "https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"
+    ]},
+    { name: "ReactDOM", check: function(){ return typeof ReactDOM !== "undefined"; }, urls: [
+      "https://unpkg.com/react-dom@18/umd/react-dom.production.min.js",
+      "https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"
+    ]},
+    { name: "Babel", check: function(){ return typeof Babel !== "undefined"; }, urls: [
+      "https://unpkg.com/@babel/standalone/babel.min.js",
+      "https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"
+    ]}
+  ];
+
+  function setMsg(text, isError) {
+    var el = document.getElementById("loading");
+    if (el) { el.style.color = isError ? "#ff6666" : "#39ff14"; el.innerHTML = text; }
+  }
+
+  function loadOne(lib, done) {
+    if (lib.check()) return done(true);
+    var i = 0;
+    function tryNext() {
+      if (i >= lib.urls.length) return done(false);
+      var s = document.createElement("script");
+      s.src = lib.urls[i++];
+      s.onload = function(){ lib.check() ? done(true) : tryNext(); };
+      s.onerror = tryNext;
+      document.head.appendChild(s);
     }
+    tryNext();
+  }
+
+  function loadAll(idx) {
+    if (idx >= LIBS.length) return start();
+    setMsg("LOADING " + LIBS[idx].name.toUpperCase() + "\u2026");
+    loadOne(LIBS[idx], function (ok) {
+      if (!ok) {
+        setMsg(
+          "Could not load " + LIBS[idx].name + " from any CDN.<br/><br/>" +
+          "This editor needs to fetch React and Babel from the internet the first time it runs.<br/>" +
+          "If you are viewing this inside an app preview, the preview may block external scripts \u2014 " +
+          "<b>download this file and open it in a normal browser tab</b> (with an internet connection).",
+          true
+        );
+        return;
+      }
+      loadAll(idx + 1);
+    });
+  }
+
+  function start() {
     try {
+      setMsg("COMPILING EDITOR\u2026");
       var raw = document.getElementById("editor-source").textContent;
       var shimmed =
         "const { useState, useRef, useCallback, useEffect, useMemo } = React;\n" +
@@ -1796,15 +1844,16 @@ function App() {
       var root = ReactDOM.createRoot(document.getElementById("root"));
       root.render(React.createElement(App));
     } catch (err) {
-      document.getElementById("root").innerHTML =
-        '<div id="loading" style="color:#ff6666">Failed to start: ' + err.message + '</div>';
+      setMsg("Failed to start: " + (err && err.message ? err.message : err), true);
       console.error(err);
     }
   }
+
+  function begin(){ loadAll(0); }
   if (document.readyState === "complete" || document.readyState === "interactive") {
-    setTimeout(boot, 0);
+    setTimeout(begin, 0);
   } else {
-    window.addEventListener("DOMContentLoaded", boot);
+    window.addEventListener("DOMContentLoaded", begin);
   }
 })();
 </script>

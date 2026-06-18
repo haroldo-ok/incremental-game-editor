@@ -108,3 +108,23 @@ Icons are carried in the IGM text as structured comments (`// [icon:name]`) so t
 Open **`incremental-game-editor.html`** directly in your browser (double-click it, or drag it into a browser tab). This is a single self-contained file with the entire editor inlined — it pulls React and Babel from a CDN and needs no local server and no other files. Requires an internet connection for the CDN libraries.
 
 The other files (`index.html` + `igm-editor.jsx`) are the split version, useful if you want to edit the source directly; that one must be served over http (`python3 -m http.server`).
+
+
+---
+
+## A note on saving
+
+Exported and previewed **games do not save progress** — each session starts fresh, and a **Restart** button lets you reset within a session. This keeps the games working reliably everywhere, including sandboxed previews and pages opened directly from disk (`file://`), where browser storage is often blocked.
+
+The **editor itself still autosaves your projects** to the browser's localStorage (and you can export a project to JSON for a permanent backup) — that is unaffected.
+
+
+---
+
+## If the editor shows "Could not load React/Babel from CDN"
+
+The single-file `incremental-game-editor.html` downloads React and Babel from a public CDN the first time it runs, so it needs an internet connection. It tries three CDNs (unpkg, jsdelivr, cdnjs) before giving up.
+
+If you see the CDN error, it almost always means you are viewing the file inside an **app preview that blocks external scripts** (for example, a chat app's built-in file viewer). The fix is simple: **download the file and open it in a normal browser tab** (Chrome, Firefox, Safari, Edge) while online. It will work there.
+
+If you need a version that runs with no internet at all, use the split package (`index.html` + `igm-editor.jsx`) served locally, and swap the CDN URLs in `index.html` for local copies of React and Babel.
