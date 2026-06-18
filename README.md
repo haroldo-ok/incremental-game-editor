@@ -100,3 +100,11 @@ Icons are carried in the IGM text as structured comments (`// [icon:name]`) so t
 - The runtime engine implements the core idle-game loop. More advanced IGM "power" commands (complex conditional logic, custom functions, themes/layout boxes) are not yet interpreted — the layout uses a sensible default five-column arrangement.
 - Several demo elements start hidden and unlock through play (Cookie Farm at 10 cookies, Factory at 50, Better Ovens after 10 Grandmas, Milk Delivery via the Factory). Toggle "Visible" in the spreadsheet to preview them immediately.
 - Project data lives in your browser's `localStorage` under the key `igm_v4`. Use JSON export for real backups.
+
+---
+
+## Easiest way to run (no server, no setup)
+
+Open **`incremental-game-editor.html`** directly in your browser (double-click it, or drag it into a browser tab). This is a single self-contained file with the entire editor inlined — it pulls React and Babel from a CDN and needs no local server and no other files. Requires an internet connection for the CDN libraries.
+
+The other files (`index.html` + `igm-editor.jsx`) are the split version, useful if you want to edit the source directly; that one must be served over http (`python3 -m http.server`).
