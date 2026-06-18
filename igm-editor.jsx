@@ -408,13 +408,14 @@ function buildGameHTML(project) {
 const GAME_ENGINE_JS = [
   "function mkIco(id,sz){",
   "  var px=ICONS[id];if(!px)return null;",
-  "  var rects='';",
-  "  for(var r=0;r<16;r++){for(var c=0;c<16;c++){var col=px[r][c];if(col){rects+=\"<rect x='\"+c+\"' y='\"+r+\"' width='1.05' height='1.05' fill='\"+col+\"'/>\";}}}",
-  "  var svg=\"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>\"+rects+\"</svg>\";",
-  "  var img=document.createElement('img');",
-  "  img.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg);",
-  "  img.style.cssText='width:'+sz+'px;height:'+sz+'px;flex-shrink:0;display:block;image-rendering:pixelated';",
-  "  return img;",
+  "  var NS='http://www.w3.org/2000/svg';",
+  "  var svg=document.createElementNS(NS,'svg');",
+  "  svg.setAttribute('width',sz);svg.setAttribute('height',sz);",
+  "  svg.setAttribute('viewBox','0 0 16 16');",
+  "  svg.setAttribute('shape-rendering','crispEdges');",
+  "  svg.style.cssText='display:block;flex-shrink:0';",
+  "  for(var r=0;r<16;r++){for(var c=0;c<16;c++){var col=px[r][c];if(col){var rect=document.createElementNS(NS,'rect');rect.setAttribute('x',c);rect.setAttribute('y',r);rect.setAttribute('width','1.02');rect.setAttribute('height','1.02');rect.setAttribute('fill',col);svg.appendChild(rect);}}}",
+  "  return svg;",
   "}",
   "function ph(sz){var d=document.createElement('div');d.className='ph';d.style.cssText='width:'+sz+'px;height:'+sz+'px';return d;}",
   "function parseIGM(src){",
@@ -1177,7 +1178,7 @@ function GamePreview({ project, onClose }) {
       </div>
       <iframe
         srcDoc={html}
-        sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
+        sandbox="allow-scripts allow-modals"
         style={{ flex:1, border:"none", width:"100%" }}
         title="Game Preview"
       />
