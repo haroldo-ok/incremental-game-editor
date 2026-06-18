@@ -48,9 +48,12 @@ fetch("./igm-editor.jsx")
       code +
       "\nif (typeof App !== 'undefined') { window.__IGM_APP__ = App; }\n";
 
-    // Only the JSX transform is needed; the UMD React build is already global,
-    // so we intentionally skip preset-env (which would try to add module wrappers).
-    var compiled = Babel.transform(shimmed, { presets: ["react"] }).code;
+    // Use the CLASSIC runtime so JSX compiles to React.createElement(...) calls.
+    // The default "automatic" runtime injects `import { jsx } from "react/jsx-runtime"`,
+    // which eval() cannot execute (module syntax).
+    var compiled = Babel.transform(shimmed, {
+      presets: [["react", { runtime: "classic" }]]
+    }).code;
     // eslint-disable-next-line no-eval
     (0, eval)(compiled);
 
