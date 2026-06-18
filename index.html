@@ -31,17 +31,31 @@ fetch("./igm-editor.jsx")
     return r.text();
   })
   .then(function (source) {
-    // Pull the hooks off the global React object instead of importing from "react".
+    // The .jsx file is written as an ES module (import React hooks, export default App).
+    // For in-browser Babel + eval we must remove the module syntax:
+    //   1. Replace the `import { ... } from "react"` line with globals from the React UMD build.
+    //   2. Turn `export default function App` into a plain `function App` declaration.
+    var code = source
+      // remove ANY import line (react or otherwise) — robust to spacing/quotes/multiline
+      .replace(/import[\s\S]*?from\s*["'][^"']+["'];?/g, "")
+      // `export default function App(` -> `function App(`
+      .replace(/export\s+default\s+function\s+/g, "function ")
+      // `export default App;` or `export default <expr>;` -> assign to a known global
+      .replace(/export\s+default\s+/g, "window.__IGM_APP__ = ");
+
     var shimmed =
       "const { useState, useRef, useCallback, useEffect, useMemo } = React;\n" +
-      source.replace(/^\s*import\s+\{[^}]*\}\s+from\s+["']react["'];?\s*/m, "") +
-      "\nwindow.__IGM_APP__ = App;\n";
+      code +
+      "\nif (typeof App !== 'undefined') { window.__IGM_APP__ = App; }\n";
 
-    var compiled = Babel.transform(shimmed, { presets: ["react", "env"] }).code;
+    // Only the JSX transform is needed; the UMD React build is already global,
+    // so we intentionally skip preset-env (which would try to add module wrappers).
+    var compiled = Babel.transform(shimmed, { presets: ["react"] }).code;
     // eslint-disable-next-line no-eval
-    eval(compiled);
+    (0, eval)(compiled);
 
     var App = window.__IGM_APP__;
+    if (!App) throw new Error("Editor component (App) was not found after compiling.");
     var root = ReactDOM.createRoot(document.getElementById("root"));
     root.render(React.createElement(App));
   })

@@ -1,4 +1,4 @@
-# IGM Visual Editor
+# Incremental Game Editor
 
 A fully client-side, retro-styled visual editor for building idle/incremental games, inspired by Orteil's **Idle Game Maker** (IGM) language. Design your game in a spreadsheet-style interface, draw your own pixel-art icons, and export a single self-contained HTML file that anyone can play in a browser.
 
