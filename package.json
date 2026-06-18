@@ -1,0 +1,26 @@
+{
+  "name": "igm-visual-editor",
+  "version": "1.0.0",
+  "description": "A client-side, retro-styled visual editor for building idle/incremental games inspired by Orteil's Idle Game Maker. Spreadsheet-style design, a 16x16 pixel icon editor, and one-file self-contained HTML game export.",
+  "main": "igm-editor.jsx",
+  "private": true,
+  "keywords": [
+    "idle-game",
+    "incremental-game",
+    "game-maker",
+    "idle-game-maker",
+    "igm",
+    "pixel-art",
+    "react",
+    "no-build",
+    "client-side"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

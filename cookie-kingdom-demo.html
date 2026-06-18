@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Cookie Kingdom</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0d0f14;color:#e8e8e8;font-family:'Courier New',monospace;min-height:100vh;display:flex;flex-direction:column}header{padding:12px 18px;border-bottom:1px solid #39ff1428;display:flex;align-items:center;gap:12px;flex-shrink:0}header h1{font-size:1.3rem;color:#39ff14;letter-spacing:.06em}.by{font-size:.72rem;color:#666}.sbar{margin-left:auto;display:flex;gap:6px}.sbar button{background:#ffffff0d;border:1px solid #39ff1428;color:#e8e8e8;padding:4px 10px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:.78rem}.sbar button:hover{border-color:#39ff14;color:#39ff14}#layout{display:flex;flex:1;overflow:hidden}.col{flex:1;padding:12px;border-right:1px solid #39ff1428;overflow-y:auto;min-width:130px}.col:last-child{border-right:none}.ct{font-size:.68rem;letter-spacing:.14em;color:#39ff14;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #39ff1428;text-transform:uppercase}.rr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff08}.rn{flex:1}.ra{color:#39ff14;font-weight:bold;min-width:60px;text-align:right}.rt{font-size:.68rem;color:#666;min-width:50px;text-align:right}.card{background:#ffffff0d;border:1px solid #39ff1428;border-radius:4px;padding:9px 11px;margin-bottom:7px;transition:border-color .12s}.card:hover{border-color:#39ff1450}.ch{display:flex;align-items:center;gap:8px}.cn{font-weight:bold;font-size:.88rem;flex:1}.cc{font-size:.75rem;color:#39ff14;background:#39ff1418;padding:2px 7px;border-radius:10px;font-weight:bold}.cd{font-size:.7rem;color:#888;margin-top:4px;line-height:1.4}.cco{font-size:.72rem;color:#f5a623;margin-top:3px}.cp{font-size:.7rem;color:#aaffaa;margin-top:2px}.ca{display:flex;gap:5px;margin-top:7px}.btn{border:none;padding:4px 10px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:bold}.btn:disabled{opacity:.32;cursor:not-allowed}.bb{background:#39ff1418;border:1px solid #39ff1438;color:#39ff14}.bb:not(:disabled):hover{background:#39ff1430}.bs{background:#f5a62315;border:1px solid #f5a62338;color:#f5a623}.bs:not(:disabled):hover{background:#f5a62328}.clk{background:#f5a62318;border:1px solid #f5a62340;color:#f5a623;padding:11px;width:100%;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:4px;cursor:pointer;font-family:inherit;font-weight:bold;margin-bottom:8px}.clk:hover{background:#f5a62330}.ph{background:#39ff1410;border:1px solid #39ff1428;border-radius:2px;flex-shrink:0}.ar{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;margin-bottom:5px;border:1px solid #39ff1428}.ar.locked{opacity:.3;filter:grayscale(1)}.ar.unlocked{border-color:#f5a62330;background:#f5a62310}#notif{position:fixed;bottom:14px;right:14px;display:flex;flex-direction:column-reverse;gap:5px;pointer-events:none;z-index:99}.ni{background:#000d;border:1px solid #39ff1428;border-radius:3px;padding:5px 13px;font-size:.78rem;animation:nsIn .22s ease;max-width:260px}@keyframes nsIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#39ff1428;border-radius:2px}</style></head><body><header><h1>Cookie Kingdom</h1><span class="by">by Demo</span><div class="sbar"><button onclick="saveGame()">Save</button><button onclick="resetGame()">Reset</button></div></header><div id="layout"></div><div id="notif"></div><script>(function(){var ICONS={"cookie":[["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","#884400","#884400","#884400","#884400","#884400","#884400","","","","",""],["","","","#884400","#884400","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#884400","#884400","","",""],["","","#884400","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#884400","",""],["","","#884400","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#884400","",""],["","#884400","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#884400",""],["","#884400","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#884400",""],["","#884400","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#884400",""],["","","#884400","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#884400","",""],["","","#884400","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#ffcc88","#000000","#ffcc88","#ffcc88","#884400","",""],["","","","#884400","#884400","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#ffcc88","#884400","#884400","","",""],["","","","","","#884400","#884400","#884400","#884400","#884400","#884400","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]],"milk":[["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","#aaccee","#cfe8ff","#cfe8ff","#cfe8ff","#cfe8ff","#cfe8ff","#cfe8ff","#aaccee","","","",""],["","","","","#cfe8ff","","","","","","","#cfe8ff","","","",""],["","","","","#cfe8ff","","","","","","","#cfe8ff","","","",""],["","","","","","#cfe8ff","#ffffff","#eef4ff","#eef4ff","#ffffff","#cfe8ff","","","","",""],["","","","","","#cfe8ff","#ffffff","#ffffff","#ffffff","#ffffff","#cfe8ff","","","","",""],["","","","","","#cfe8ff","#ffffff","#ffffff","#ffffff","#ffffff","#cfe8ff","","","","",""],["","","","","","#cfe8ff","#ffffff","#ffffff","#ffffff","#ffffff","#cfe8ff","","","","",""],["","","","","","","#cfe8ff","#ffffff","#ffffff","#cfe8ff","","","","","",""],["","","","","","","#cfe8ff","#ffffff","#ffffff","#cfe8ff","","","","","",""],["","","","","","","#cfe8ff","#ffffff","#ffffff","#cfe8ff","","","","","",""],["","","","","","","#cfe8ff","#ffffff","#ffffff","#cfe8ff","","","","","",""],["","","","","","","#cfe8ff","#cfe8ff","#cfe8ff","#cfe8ff","","","","","",""],["","","","","","","#cfe8ff","#cfe8ff","#cfe8ff","#cfe8ff","","","","","",""],["","","","","","","","","","","","","","","",""]],"grandma":[["","","","","","","","","","","","","","","",""],["","","","","","","","#cccccc","#cccccc","","","","","","",""],["","","","","","","#cccccc","#cccccc","#cccccc","#cccccc","","","","","",""],["","","","","","#cccccc","#cccccc","#cccccc","#cccccc","#cccccc","#cccccc","","","","",""],["","","","","#cccccc","#cccccc","#ffcc99","#ffcc99","#ffcc99","#ffcc99","#cccccc","#cccccc","","","",""],["","","","","#cccccc","#ffcc99","#ffcc99","#ffcc99","#ffcc99","#ffcc99","#ffcc99","#cccccc","","","",""],["","","","","#cccccc","#444444","#222222","#ffcc99","#ffcc99","#222222","#444444","#cccccc","","","",""],["","","","","","#444444","#ffcc99","#ffcc99","#ffcc99","#ffcc99","#444444","","","","",""],["","","","","","#ffcc99","#ffcc99","#cc6666","#cc6666","#ffcc99","#ffcc99","","","","",""],["","","","","","","#ffcc99","#ffcc99","#ffcc99","#ffcc99","","","","","",""],["","","","","","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","","","","",""],["","","","","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","","","",""],["","","","","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","","","",""],["","","","","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","#cc66aa","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]],"farm":[["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","#ffdd44","#ffdd44","","",""],["","","","","","","","","","","","#ffdd44","#ffdd44","","",""],["","","","","","","","","","","#ffdd44","#ffdd44","#ffdd44","#ffdd44","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","#44aa44","","","#44aa44","","","#44aa44","","","#44aa44","","#44aa44","",""],["","#66cc55","#44aa44","#66cc55","#66cc55","#44aa44","#66cc55","#66cc55","#44aa44","#66cc55","#66cc55","#44aa44","#66cc55","#44aa44","#66cc55",""],["","","#44aa44","","","#44aa44","","","#44aa44","","","#44aa44","","#44aa44","",""],["","","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","",""],["","","#8b5a2b","#6b4a1b","#8b5a2b","#8b5a2b","#6b4a1b","#8b5a2b","#8b5a2b","#6b4a1b","#8b5a2b","#8b5a2b","#6b4a1b","#8b5a2b","",""],["","","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","",""],["","","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","#8b5a2b","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]],"factory":[["","","","","","","","","","","","","","","",""],["","","","","#cccccc","#cccccc","","","","","","","","","",""],["","","","#cccccc","#cccccc","","","","","","","","","","",""],["","","","","#555566","#555566","","","","","","","","","",""],["","","","","#555566","#555566","","","","","","","","","",""],["","","","#555566","#555566","#555566","#555566","#555566","#555566","#555566","#555566","#555566","#555566","","",""],["","","","#888899","#888899","#888899","#888899","#888899","#888899","#888899","#888899","#888899","#888899","","",""],["","","","#888899","#ffdd66","#ffdd66","#888899","#888899","#ffdd66","#ffdd66","#888899","#888899","#888899","","",""],["","","","#888899","#888899","#888899","#888899","#888899","#888899","#888899","#888899","#888899","#888899","","",""],["","","","#888899","#ffdd66","#ffdd66","#888899","#888899","#ffdd66","#ffdd66","#888899","#888899","#888899","","",""],["","","","#888899","#888899","#888899","#333344","#333344","#888899","#888899","#888899","#888899","#888899","","",""],["","","","#888899","#888899","#888899","#333344","#333344","#888899","#888899","#888899","#888899","#888899","","",""],["","","","#888899","#888899","#888899","#333344","#333344","#888899","#888899","#888899","#888899","#888899","","",""],["","","","#555566","#555566","#555566","#555566","#555566","#555566","#555566","#555566","#555566","#555566","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]],"ovens":[["","","","","","","","","","","","","","","",""],["","","","","","","","#44ff44","","","","","","","",""],["","","","","","","","#44ff44","","","","","","","",""],["","","","","","","#44ff44","#44ff44","#44ff44","","","","","","",""],["","","","","","#44ff44","#44ff44","#44ff44","#44ff44","#44ff44","","","","","",""],["","","","","","","","#44ff44","","","","","","","",""],["","","","#777777","#777777","#777777","#777777","#777777","#777777","#777777","#777777","","","","",""],["","","","#777777","#444444","#777777","#777777","#777777","#777777","#444444","#777777","","","","",""],["","","","#777777","#777777","#444444","#444444","#444444","#444444","#777777","#777777","","","","",""],["","","","#777777","#777777","#444444","#ff6622","#ff6622","#444444","#777777","#777777","","","","",""],["","","","#777777","#777777","#444444","#ffdd44","#ff6622","#444444","#777777","#777777","","","","",""],["","","","#777777","#777777","#444444","#ff6622","#ffdd44","#444444","#777777","#777777","","","","",""],["","","","#777777","#777777","#777777","#777777","#777777","#777777","#777777","#777777","","","","",""],["","","","#777777","#777777","#777777","#777777","#777777","#777777","#777777","#777777","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]],"milkbox":[["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","#dde8f0","#dde8f0","","","","","","",""],["","","","","","","#dde8f0","#dde8f0","#dde8f0","#dde8f0","","","","","",""],["","","","","","#aaccdd","#ffffff","#ffffff","#ffffff","#ffffff","#aaccdd","","","","",""],["","","","","","#aaccdd","#ffffff","#ffffff","#ffffff","#ffffff","#aaccdd","","","","",""],["","","","","","#aaccdd","#ffffff","#ffffff","#ffffff","#ffffff","#aaccdd","","","","",""],["","","","","","#4488cc","#4488cc","#ffffff","#ffffff","#4488cc","#4488cc","","","","",""],["","","","","","#4488cc","#4488cc","#ffffff","#ffffff","#4488cc","#4488cc","","","","",""],["","","","","","#aaccdd","#ffffff","#ffffff","#ffffff","#ffffff","#aaccdd","","","","",""],["","","","","","#aaccdd","#ffffff","#ffffff","#ffffff","#ffffff","#aaccdd","","","","",""],["","","","","","#aaccdd","#ffffff","#ffffff","#ffffff","#ffffff","#aaccdd","","","","",""],["","","","","","#aaccdd","#aaccdd","#aaccdd","#aaccdd","#aaccdd","#aaccdd","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]],"monster":[["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","#ffffff","#3399ee","#3399ee","#3399ee","#3399ee","#ffffff","","","","",""],["","","","","#3399ee","#ffffff","#000000","#3399ee","#3399ee","#ffffff","#000000","#3399ee","","","",""],["","","","#3399ee","#3399ee","#ffffff","#000000","#3399ee","#3399ee","#ffffff","#000000","#3399ee","#3399ee","#3399ee","",""],["","","","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","",""],["","","","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","#3399ee","",""],["","","","#3399ee","#3399ee","#222222","#222222","#222222","#222222","#222222","#222222","#3399ee","#3399ee","#3399ee","",""],["","","","#3399ee","#3399ee","#222222","#ffaa44","#222222","#222222","#ffaa44","#222222","#3399ee","#3399ee","#3399ee","",""],["","","","#3399ee","#3399ee","#222222","#222222","#222222","#ffaa44","#222222","#222222","#3399ee","#3399ee","#3399ee","",""],["","","","","#3399ee","#222222","#222222","#222222","#222222","#222222","#222222","#3399ee","#3399ee","","",""],["","","","","","#3399ee","#3399ee","","","#3399ee","#3399ee","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""]]};var SK='igmsave_demo';var SRC="Let's make a game!\nCookie Kingdom\nby Demo\nversion 1.0\ncreated on 6/17/2026\n\nSettings :\nprices increase by 115%\nselling gives back 50%\nbackground : #0d0f14\ntext color : #e8e8e8\n\nResources :\n*cookies\n  named Cookies\n  \"Sweet, delicious cookies.\"\n  starts at 0\n  show 0 digits\n  displayed as %a cookie%s\n  visible\n  // [icon:cookie]\n*milk\n  named Milk\n  \"Goes great with cookies.\"\n  starts at 0\n  show 1 digits\n  displayed as %a glass%s of milk\n  hidden\n  // [icon:milk]\n\nClickables :\n*BigCookie\n  named Big Cookie\n  \"Click to bake cookies!\"\n  gives 1 cookies\n  says Mmm, cookies!\n  visible\n  // [icon:cookie]\n\nBuildings :\n*Grandma\n  named Grandma\n  \"A nice old grandma who bakes cookies.\"\n  costs 15 cookies\n  gives 0.1 cookies\n  visible\n  // [icon:grandma]\n*Farm\n  named Cookie Farm\n  \"Grows cookie plants.\"\n  costs 100 cookies\n  gives 0.5 cookies\n  unlocks at 10 cookies\n  hidden\n  // [icon:farm]\n*Factory\n  named Cookie Factory\n  \"Mass production.\"\n  costs 500 cookies\n  gives 3 cookies\n  unlocks at 50 cookies\n  unlocks MilkUnlock\n  hidden\n  // [icon:factory]\n\nUpgrades :\n*BetterOvens\n  named Better Ovens\n  \"Doubles grandma production.\"\n  costs 100 cookies\n  multiplies efficiency of Grandma by 200%\n  unlocks at 10 Grandma\n  hidden\n  // [icon:ovens]\n*MilkUnlock\n  named Milk Delivery\n  \"Unlocks milk.\"\n  costs 250 cookies\n  multiplies income of cookies by 110%\n  unlocks milk\n  hidden\n  // [icon:milkbox]\n\nAchievements :\n*FirstCookie\n  named First Cookie!\n  \"Baked your very first cookie.\"\n  unlocks at 1 cookies\n  visible\n  // [icon:cookie]\n*CookieMonster\n  named Cookie Monster\n  \"Amassed 1000 cookies.\"\n  unlocks at 1000 cookies\n  visible\n  // [icon:monster]";function mkIco(id,sz){
+  var px=ICONS[id];if(!px)return null;
+  var rects='';
+  for(var r=0;r<16;r++){for(var c=0;c<16;c++){var col=px[r][c];if(col){rects+="<rect x='"+c+"' y='"+r+"' width='1.05' height='1.05' fill='"+col+"'/>";}}}
+  var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>"+rects+"</svg>";
+  var img=document.createElement('img');
+  img.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+  img.style.cssText='width:'+sz+'px;height:'+sz+'px;flex-shrink:0;display:block;image-rendering:pixelated';
+  return img;
+}
+function ph(sz){var d=document.createElement('div');d.className='ph';d.style.cssText='width:'+sz+'px;height:'+sz+'px';return d;}
+function parseIGM(src){
+  var lines=src.split('\n').map(function(l){return l.trim();}).filter(function(l){return l&&(l.indexOf('//')!==0||l.indexOf('[icon:')>=0);});
+  var G={cfg:{pi:110,sr:50},resources:[],clickables:[],buildings:[],upgrades:[],achievements:[]};
+  var sec=null,cur=null;
+  function push(){if(cur&&sec)G[sec].push(cur);}
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i];var sl=line.toLowerCase();
+    if(sl.indexOf('resources')==0){push();sec='resources';cur=null;continue;}
+    if(sl.indexOf('clickables')==0){push();sec='clickables';cur=null;continue;}
+    if(sl.indexOf('buildings')==0){push();sec='buildings';cur=null;continue;}
+    if(sl.indexOf('upgrades')==0){push();sec='upgrades';cur=null;continue;}
+    if(sl.indexOf('achievements')==0){push();sec='achievements';cur=null;continue;}
+    if(sl.indexOf('prices increase by')==0){var m=line.match(/[\d.]+/);if(m)G.cfg.pi=parseFloat(m[0]);continue;}
+    if(sl.indexOf('selling gives back')==0){var m2=line.match(/[\d.]+/);if(m2)G.cfg.sr=parseFloat(m2[0]);continue;}
+    if(line.charAt(0)=='*'){push();cur={id:line.slice(1).trim(),name:line.slice(1).trim(),desc:'',visible:false,costs:[],gives:[],takes:[],unlocks:[],pi:G.cfg.pi,icon:null,start:0};continue;}
+    if(!cur)continue;
+    if(sl.indexOf('named ')==0)cur.name=line.slice(6).trim().split('|')[0];
+    else if(line.charAt(0)=='"'&&line.charAt(line.length-1)=='"')cur.desc=line.slice(1,-1);
+    else if(sl==='visible')cur.visible=true;
+    else if(sl==='hidden')cur.visible=false;
+    else if(sl.indexOf('starts at')==0){var m3=line.match(/[\d.]+/);if(m3)cur.start=parseFloat(m3[0]);}
+    else if(sl.indexOf('costs ')==0){var m4=line.match(/costs\s+([\d.]+)\s+(\w+)/i);if(m4)cur.costs.push({a:parseFloat(m4[1]),r:m4[2]});}
+    else if(sl.indexOf('gives ')==0){var m5=line.match(/gives\s+([\d.]+)\s+(\w+)/i);if(m5)cur.gives.push({a:parseFloat(m5[1]),r:m5[2]});}
+    else if(sl.indexOf('takes ')==0){var m6=line.match(/takes\s+([\d.]+)\s+(\w+)/i);if(m6)cur.takes.push({a:parseFloat(m6[1]),r:m6[2]});}
+    else if(sl.indexOf('unlocks at ')==0){var m7=line.match(/unlocks at\s+([\d.]+)\s+(\w+)/i);if(m7)cur.unlockAt={a:parseFloat(m7[1]),r:m7[2]};}
+    else if(sl.indexOf('unlocks with ')==0){cur.unlocksWith=line.slice(13).trim();}
+    else if(sl.indexOf('unlocks ')==0){cur.unlocks.push(line.slice(8).trim());}
+    else if(sl.indexOf('price increases by')==0){var m8=line.match(/[\d.]+/);if(m8)cur.pi=parseFloat(m8[0]);}
+    else if(sl.indexOf('multiplies efficiency of')==0){var m9=line.match(/of\s+(\w+)\s+by\s+([\d.]+)%/i);if(m9)cur.multEff={t:m9[1],p:parseFloat(m9[2])};}
+    else if(sl.indexOf('multiplies income of')==0){var m10=line.match(/of\s+(\w+)\s+by\s+([\d.]+)%/i);if(m10)cur.multInc={r:m10[1],p:parseFloat(m10[2])};}
+    else if(line.indexOf('[icon:')>=0){var mi=line.match(/\[icon:([^\]]+)\]/);if(mi)cur.icon=mi[1];}
+  }
+  push();return G;
+}
+var G=parseIGM(SRC);
+function allEls(){return G.resources.concat(G.clickables,G.buildings,G.upgrades,G.achievements);}
+function byId(id){return allEls().find(function(e){return e.id.toLowerCase()===id.toLowerCase();});}
+var S={res:{},bldg:{},upg:{},ach:{},t:Date.now()};
+G.resources.forEach(function(r){S.res[r.id.toLowerCase()]={v:r.start||0,vis:r.visible};});
+G.buildings.forEach(function(b){S.bldg[b.id.toLowerCase()]=b.start||0;});
+var STORE=(function(){var ok=false;try{var t='__igm_test__';window.localStorage.setItem(t,'1');window.localStorage.removeItem(t);ok=true;}catch(e){ok=false;}var mem={};return{get:function(k){try{return ok?window.localStorage.getItem(k):(mem[k]||null);}catch(e){return mem[k]||null;}},set:function(k,v){try{if(ok)window.localStorage.setItem(k,v);else mem[k]=v;}catch(e){mem[k]=v;}},del:function(k){try{if(ok)window.localStorage.removeItem(k);else delete mem[k];}catch(e){delete mem[k];}}};})();
+function load(){try{var sv=JSON.parse(STORE.get(SK)||'{}');Object.keys(sv.res||{}).forEach(function(k){if(S.res[k])S.res[k].v=sv.res[k];});Object.keys(sv.bldg||{}).forEach(function(k){S.bldg[k]=sv.bldg[k];});(sv.upg||[]).forEach(function(k){S.upg[k]=true;});(sv.ach||[]).forEach(function(k){S.ach[k]=true;});}catch(e){}}
+function saveGame(){try{STORE.set(SK,JSON.stringify({res:Object.fromEntries(Object.entries(S.res).map(function(e){return[e[0],e[1].v];})),bldg:S.bldg,upg:Object.keys(S.upg),ach:Object.keys(S.ach)}));notif('Game saved!','#39ff14');}catch(e){notif('Could not save','#ff5555');}}
+var INIT_VIS={};allEls().forEach(function(e){INIT_VIS[e.id]=e.visible;});
+function resetGame(){
+  STORE.del(SK);
+  S={res:{},bldg:{},upg:{},ach:{},t:Date.now()};
+  G.resources.forEach(function(r){S.res[r.id.toLowerCase()]={v:r.start||0,vis:r.visible};});
+  G.buildings.forEach(function(b){S.bldg[b.id.toLowerCase()]=b.start||0;});
+  allEls().forEach(function(e){e.visible=INIT_VIS[e.id];});
+  render();
+  notif('Progress reset!','#f5a623');
+}
+load();
+function getR(id){return(S.res[id.toLowerCase()]||{}).v||0;}
+function setR(id,v){var k=id.toLowerCase();if(S.res[k])S.res[k].v=Math.max(0,v);}
+function getB(id){return S.bldg[id.toLowerCase()]||0;}
+function bCost(b){return Math.ceil((b.costs[0]?b.costs[0].a:0)*Math.pow((b.pi||110)/100,getB(b.id)));}
+function effM(bid){var m=1;G.upgrades.forEach(function(u){if(S.upg[u.id.toLowerCase()]&&u.multEff&&u.multEff.t.toLowerCase()===bid.toLowerCase())m*=u.multEff.p/100;});return m;}
+function incM(rid){var m=1;G.upgrades.forEach(function(u){if(S.upg[u.id.toLowerCase()]&&u.multInc&&u.multInc.r.toLowerCase()===rid.toLowerCase())m*=u.multInc.p/100;});return m;}
+function rateFor(rid){var r=0;G.buildings.forEach(function(b){var n=getB(b.id);if(!n)return;b.gives.forEach(function(g){if(g.r.toLowerCase()===rid.toLowerCase())r+=g.a*n*effM(b.id);});});return r;}
+function canSpend(costs){for(var i=0;i<costs.length;i++){var c=costs[i];var h=(S.res[c.r.toLowerCase()]!==undefined)?getR(c.r):getB(c.r);if(h<c.a)return false;}return true;}
+function spend(costs){costs.forEach(function(c){setR(c.r,getR(c.r)-c.a);});}
+function doUnl(ids){ids.forEach(function(id){var el=byId(id);if(el)el.visible=true;});}
+function tick(){
+  var now=Date.now();var dt=(now-S.t)/1000;S.t=now;
+  G.buildings.forEach(function(b){var n=getB(b.id);if(!n)return;var eff=effM(b.id);
+    b.gives.forEach(function(g){setR(g.r,getR(g.r)+g.a*n*eff*dt*incM(g.r));});
+    b.takes.forEach(function(t){setR(t.r,getR(t.r)-t.a*n*dt);});
+  });
+  allEls().forEach(function(el){
+    if(el.unlockAt){var h=(S.res[el.unlockAt.r.toLowerCase()]!==undefined)?getR(el.unlockAt.r):getB(el.unlockAt.r);if(h>=el.unlockAt.a)el.visible=true;}
+    if(el.unlocksWith){var t=byId(el.unlocksWith);if(t&&t.visible)el.visible=true;}
+  });
+  G.achievements.forEach(function(a){
+    if(S.ach[a.id.toLowerCase()])return;
+    if(a.unlockAt){var h=(S.res[a.unlockAt.r.toLowerCase()]!==undefined)?getR(a.unlockAt.r):getB(a.unlockAt.r);
+      if(h>=a.unlockAt.a){S.ach[a.id.toLowerCase()]=true;notif('Trophy: '+a.name,'#f5a623');}}
+  });
+  render();
+}
+function notif(msg,color){var el=document.createElement('div');el.className='ni';el.textContent=msg;el.style.color=color||'#e0e0e0';document.getElementById('notif').prepend(el);setTimeout(function(){el.remove();},2800);}
+function fmt(n){if(n>=1e12)return(n/1e12).toFixed(2)+'T';if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return Math.floor(n).toLocaleString();}
+var cols={};
+function mkTitle(text){var h=document.createElement('div');h.className='ct';h.textContent=text;return h;}
+function buildLayout(){
+  var L=document.getElementById('layout');L.innerHTML='';
+  [['res','Resources'],['act','Actions'],['bld','Buildings'],['upg','Upgrades'],['ach','Achievements']].forEach(function(pair){
+    var d=document.createElement('div');d.className='col';d.id='c_'+pair[0];
+    var h=document.createElement('div');h.className='ct';h.textContent=pair[1];
+    d.appendChild(h);L.appendChild(d);cols[pair[0]]=d;
+  });
+}
+buildLayout();
+function render(){
+  var rc=cols['res'];rc.innerHTML='';rc.appendChild(mkTitle('Resources'));
+  var visRes=G.resources.filter(function(r){return r.visible;});
+  if(visRes.length===0){var none=document.createElement('div');none.style.cssText='color:#555;font-size:.75rem;font-style:italic';none.textContent='(no resources yet)';rc.appendChild(none);}
+  visRes.forEach(function(r){
+    var row=document.createElement('div');row.className='rr';
+    row.appendChild(mkIco(r.icon,22)||ph(22));
+    var info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+    var amtLine=document.createElement('div');amtLine.style.cssText='display:flex;align-items:baseline;gap:5px';
+    var amt=document.createElement('span');amt.className='ra';amt.style.cssText='color:#39ff14;font-weight:bold;font-size:1.05rem';amt.textContent=fmt(getR(r.id));amtLine.appendChild(amt);
+    var nm=document.createElement('span');nm.className='rn';nm.style.cssText='font-size:.85rem;opacity:.9';nm.textContent=r.name;amtLine.appendChild(nm);
+    info.appendChild(amtLine);
+    var rate=rateFor(r.id);
+    if(rate>0){var rt=document.createElement('div');rt.className='rt';rt.style.cssText='font-size:.68rem;color:#888';rt.textContent='+'+fmt(rate)+' per second';info.appendChild(rt);}
+    row.appendChild(info);
+    rc.appendChild(row);
+  });
+  var ac=cols['act'];ac.innerHTML='';ac.appendChild(mkTitle('Actions'));
+  G.clickables.filter(function(c){return c.visible;}).forEach(function(cl){
+    var btn=document.createElement('button');btn.className='clk';
+    var ico=mkIco(cl.icon,20);if(ico)btn.appendChild(ico);
+    btn.appendChild(document.createTextNode(cl.name));
+    btn.onclick=function(){
+      cl.gives.forEach(function(g){setR(g.r,getR(g.r)+g.a*incM(g.r));});
+      cl.takes.forEach(function(t){setR(t.r,getR(t.r)-t.a);});
+      doUnl(cl.unlocks||[]);if(cl.says)notif(cl.says);render();
+    };
+    ac.appendChild(btn);
+    if(cl.desc){var dd=document.createElement('div');dd.className='cd';dd.style.marginBottom='8px';dd.textContent=cl.desc;ac.appendChild(dd);}
+  });
+  var bc=cols['bld'];bc.innerHTML='';bc.appendChild(mkTitle('Buildings'));
+  G.buildings.filter(function(b){return b.visible;}).forEach(function(b){
+    var card=document.createElement('div');card.className='card';
+    var hdr=document.createElement('div');hdr.className='ch';
+    hdr.appendChild(mkIco(b.icon,26)||ph(26));
+    var nm=document.createElement('span');nm.className='cn';nm.textContent=b.name;hdr.appendChild(nm);
+    var cnt=document.createElement('span');cnt.className='cc';cnt.textContent=getB(b.id);hdr.appendChild(cnt);
+    card.appendChild(hdr);
+    if(b.desc){var dd=document.createElement('div');dd.className='cd';dd.textContent=b.desc;card.appendChild(dd);}
+    var cost=bCost(b);var res=(b.costs[0]||{}).r||'';
+    if(res){var cc=document.createElement('div');cc.className='cco';cc.textContent='Cost: '+fmt(cost)+' '+res;card.appendChild(cc);}
+    var prods=b.gives.map(function(g){return{a:g.a*getB(b.id)*effM(b.id),r:g.r};}).filter(function(g){return g.a>0;});
+    if(prods.length){var pp=document.createElement('div');pp.className='cp';pp.textContent='Prod: '+prods.map(function(g){return fmt(g.a)+' '+g.r+'/s';}).join(', ');card.appendChild(pp);}
+    var acts=document.createElement('div');acts.className='ca';
+    var buy=document.createElement('button');buy.className='btn bb';buy.textContent='Buy';
+    buy.disabled=(getR(res)<cost);
+    buy.onclick=function(){if(getR(res)<cost)return;setR(res,getR(res)-cost);S.bldg[b.id.toLowerCase()]=(S.bldg[b.id.toLowerCase()]||0)+1;doUnl(b.unlocks);notif('Bought '+b.name,'#39ff14');render();};
+    acts.appendChild(buy);
+    if(getB(b.id)>0){var sell=document.createElement('button');sell.className='btn bs';sell.textContent='Sell';sell.onclick=function(){S.bldg[b.id.toLowerCase()]-=1;var ref=cost*(G.cfg.sr/100);setR(res,getR(res)+ref);notif('Sold '+b.name,'#f5a623');render();};acts.appendChild(sell);}
+    card.appendChild(acts);bc.appendChild(card);
+  });
+  var uc=cols['upg'];uc.innerHTML='';uc.appendChild(mkTitle('Upgrades'));
+  G.upgrades.filter(function(u){return u.visible;}).forEach(function(u){
+    var owned=S.upg[u.id.toLowerCase()];
+    var card=document.createElement('div');card.className='card';card.style.opacity=owned?'0.5':'1';
+    var hdr=document.createElement('div');hdr.className='ch';
+    hdr.appendChild(mkIco(u.icon,26)||ph(26));
+    var nm=document.createElement('span');nm.className='cn';nm.textContent=u.name;hdr.appendChild(nm);
+    if(owned){var ok=document.createElement('span');ok.style.cssText='font-size:.7rem;color:#39ff14';ok.textContent='✓';hdr.appendChild(ok);}
+    card.appendChild(hdr);
+    if(u.desc){var dd=document.createElement('div');dd.className='cd';dd.textContent=u.desc;card.appendChild(dd);}
+    if(u.costs.length){var cc=document.createElement('div');cc.className='cco';cc.textContent='Cost: '+u.costs.map(function(c){return fmt(c.a)+' '+c.r;}).join(', ');card.appendChild(cc);}
+    if(!owned){var buy=document.createElement('button');buy.className='btn bb';buy.textContent='Purchase';
+      buy.disabled=!canSpend(u.costs);
+      buy.onclick=function(){if(!canSpend(u.costs)){notif('Not enough resources!','#ff5555');return;}spend(u.costs);S.upg[u.id.toLowerCase()]=true;doUnl(u.unlocks);notif('Upgraded: '+u.name,'#aaffaa');render();};
+      card.appendChild(buy);}
+    uc.appendChild(card);
+  });
+  var chc=cols['ach'];chc.innerHTML='';chc.appendChild(mkTitle('Achievements'));
+  G.achievements.forEach(function(a){
+    var earned=S.ach[a.id.toLowerCase()];
+    var row=document.createElement('div');row.className='ar '+(earned?'unlocked':'locked');
+    row.appendChild(mkIco(a.icon,20)||ph(20));
+    var info=document.createElement('div');
+    var nm=document.createElement('div');nm.style.cssText='font-size:.82rem;font-weight:bold';nm.textContent=earned?a.name:'???';info.appendChild(nm);
+    if(earned&&a.desc){var dd=document.createElement('div');dd.style.cssText='font-size:.68rem;color:#888;margin-top:2px';dd.textContent=a.desc;info.appendChild(dd);}
+    row.appendChild(info);chc.appendChild(row);
+  });
+}
+render();
+setInterval(tick,50);
+setInterval(saveGame,30000);
+window.saveGame=saveGame;
+window.resetGame=resetGame;})();</script></body></html>
